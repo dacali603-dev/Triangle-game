@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المثلثات والنرد</title>
+  <style>
+    :root {
+      --bg: #eef1f5;
+      --card: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --dot: #1f2937;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 10px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .players {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .player {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 4px;
+      text-align: center;
+      background: #fafafa;
+      font-size: 12px;
+    }
+    .player.active {
+      border-color: #d97706;
+      background: #fffbeb;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.15);
+    }
+    .player-name { font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 4px; }
+    .dot-c { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .player-score { margin-top: 4px; font-size: 11px; color: var(--muted); }
+    .dice-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .dice-face {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #f9fafb;
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .turn-title { font-size: 13px; color: var(--muted); }
+    .turn-player { font-size: 22px; font-weight: 800; color: #b45309; line-height: 1.2; }
+    .turn-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button, select {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #fff;
+      color: var(--ink);
+    }
+    .btn-roll { background: #f3e2b3; border-color: #e2c578; }
+    .btn-next { background: #fde68a; border-color: #f59e0b; }
+    .btn-result { background: #d1fae5; border-color: #6ee7b7; }
+    .btn-reset { background: #fee2e2; border-color: #fca5a5; margin-inline-start: auto; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .board-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 6px;
+    }
+    canvas {
+      width: 100%;
+      max-width: 620px;
+      aspect-ratio: 1 / 1;
+      touch-action: none;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+    }
+    .result-box {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--ink);
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="top-meta">
+        <div>المشاركون: 5/5</div>
+        <div id="totalMeta">المثلثات: 0 • لديهم مثلثات: 0</div>
+      </div>
+      <div class="players" id="playersBar"></div>
+    </div>
+
+    <div class="card">
+      <div class="dice-box">
+        <div class="dice-face" id="diceFace">🎲</div>
+        <div>
+          <div class="turn-title">الدور الآن:</div>
+          <div class="turn-player" id="turnName">سلطان</div>
+          <div class="turn-sub" id="turnSub">ارمِ النرد لتحديد الخطوط</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn-roll" id="rollBtn">🎲 رمي</button>
+        <button id="undoBtn" disabled>إلغاء</button>
+        <button class="btn-next" id="nextBtn">التالي ⏭</button>
+        <button class="btn-result" id="resultBtn">🏁 النتيجة</button>
+        <select id="gridSelect" title="حجم الشبكة">
+          <option value="8" selected>8×8 (64 نقطة)</option>
+          <option value="6">6×6 (36 نقطة)</option>
+          <option value="10">10×10 (100 نقطة)</option>
+        </select>
+        <button class="btn-reset" id="resetBtn" title="إعادة ضبط">↻</button>
+      </div>
+      <div class="result-box" id="resultBox"></div>
+    </div>
+
+    <div class="card board-wrap">
+      <canvas id="board" width="640" height="640"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const PLAYERS = [
+      { name: "سلطان", color: "#f59e0b" },
+      { name: "رتيل", color: "#ef4444" },
+      { name: "شمس", color: "#10b981" },
+      { name: "أم شمس", color: "#f97316" },
+      { name: "عماد", color: "#6366f1" }
+    ];
+
+    const STORAGE_KEY = "triangles_dice_state_v1";
+
+    let state = {
+      gridSize: 8,
+      turnIndex: 0,
+      movesLeft: 0,
+      lastDice: null,
+      edges: [],      // { a, b, player }
+      triangles: [],  // { pts: [a,b,c], player }
+      scores: [0, 0, 0, 0, 0]
+    };
+
+    let selectedDot = null;
+
+    const canvas = document.getElementById("board");
+    const ctx = canvas.getContext("2d");
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.scores) && parsed.scores.length === 5) {
+            state = Object.assign(state, parsed);
+          }
+        }
+      } catch (_) {}
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function dotCoord(idx) {
+      const pad = 48;
+      const span = canvas.width - pad * 2;
+      const step = span / (state.gridSize - 1);
+      const r = Math.floor(idx / state.gridSize);
+      const c = idx % state.gridSize;
+      return { x: pad + c * step, y: pad + r * step, r, c };
+    }
+
+    function edgeKey(a, b) {
+      return a < b ? `${a}-${b}` : `${b}-${a}`;
+    }
+
+    function hasEdge(a, b) {
+      const k = edgeKey(a, b);
+      return state.edges.some(e => edgeKey(e.a, e.b) === k);
+    }
+
+    function isAdjacent(a, b) {
+      const r1 = Math.floor(a / state.gridSize), c1 = a % state.gridSize;
+      const r2 = Math.floor(b / state.gridSize), c2 = b % state.gridSize;
+      const dr = Math.abs(r1 - r2), dc = Math.abs(c1 - c2);
+      return (dr <= 1 && dc <= 1) && (dr + dc > 0);
+    }
+
+    function checkNewTriangles(a, b, player) {
+      const n = state.gridSize;
+      const totalDots = n * n;
+      let gained = 0;
+      for (let c = 0; c < totalDots; c++) {
+        if (c === a || c === b) continue;
+        if (isAdjacent(a, c) && isAdjacent(b, c) && hasEdge(a, c) && hasEdge(b, c)) {
+          const triKey = [a, b, c].sort((x, y) => x - y).join(",");
+          const exists = state.triangles.some(t => [...t.pts].sort((x, y) => x - y).join(",") === triKey);
+          if (!exists) {
+            state.triangles.push({ pts: [a, b, c], player });
+            state.scores[player] = (state.scores[player] || 0) + 1;
+            gained++;
+          }
+        }
+      }
+      return gained;
+    }
+
+    function renderUI() {
+      const bar = document.getElementById("playersBar");
+      bar.innerHTML = "";
+      let activePlayersWithTri = 0;
+      PLAYERS.forEach((p, i) => {
+        const sc = state.scores[i] || 0;
+        if (sc > 0) activePlayersWithTri++;
+        const div = document.createElement("div");
+        div.className = "player" + (i === state.turnIndex ? " active" : "");
+        div.innerHTML = `
+          <div class="player-name"><span class="dot-c" style="background:${p.color}"></span>${p.name}</div>
+          <div class="player-score">▲ ${sc} خارج</div>
+        `;
+        bar.appendChild(div);
+      });
+
+      document.getElementById("totalMeta").textContent =
+        `المثلثات: ${state.triangles.length} • لديهم مثلثات: ${activePlayersWithTri}`;
+
+      const cur = PLAYERS[state.turnIndex];
+      document.getElementById("turnName").textContent = cur.name;
+      document.getElementById("turnName").style.color = cur.color;
+      document.getElementById("diceFace").textContent = state.lastDice ? state.lastDice : "🎲";
+
+      const sub = document.getElementById("turnSub");
+      if (state.movesLeft > 0) {
+        sub.textContent = `متبقي لك ${state.movesLeft} خط — اختر نقطتين متجاورتين`;
+      } else {
+        sub.textContent = "ارمِ النرد لتحديد الخطوط";
+      }
+
+      document.getElementById("rollBtn").disabled = state.movesLeft > 0;
+      document.getElementById("undoBtn").disabled = state.edges.length === 0;
+      document.getElementById("gridSelect").value = String(state.gridSize);
+
+      drawBoard();
+    }
+
+    function drawBoard() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // المثلثات
+      state.triangles.forEach(t => {
+        const p1 = dotCoord(t.pts[0]);
+        const p2 = dotCoord(t.pts[1]);
+        const p3 = dotCoord(t.pts[2]);
+        const col = PLAYERS[t.player]?.color || "#94a3b8";
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.lineTo(p3.x, p3.y);
+        ctx.closePath();
+        ctx.fillStyle = col + "33";
+        ctx.fill();
+      });
+
+      // الخطوط
+      state.edges.forEach(e => {
+        const p1 = dotCoord(e.a);
+        const p2 = dotCoord(e.b);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.strokeStyle = PLAYERS[e.player]?.color || "#111827";
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        ctx.stroke();
+      });
+
+      // النقاط
+      const total = state.gridSize * state.gridSize;
+      for (let i = 0; i < total; i++) {
+        const pt = dotCoord(i);
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, selectedDot === i ? 9 : 6, 0, Math.PI * 2);
+        ctx.fillStyle = selectedDot === i ? "#d97706" : "#1f2937";
+        ctx.fill();
+      }
+    }
+
+    function findNearestDot(x, y) {
+      const total = state.gridSize * state.gridSize;
+      let best = -1, bestDist = 26;
+      for (let i = 0; i < total; i++) {
+        const pt = dotCoord(i);
+        const d = Math.hypot(pt.x - x, pt.y - y);
+        if (d < bestDist) { bestDist = d; best = i; }
+      }
+      return best;
+    }
+
+    canvas.addEventListener("pointerdown", (ev) => {
+      if (state.movesLeft <= 0) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = (ev.clientX - rect.left) * (canvas.width / rect.width);
+      const y = (ev.clientY - rect.top) * (canvas.height / rect.height);
+      const dot = findNearestDot(x, y);
+      if (dot === -1) return;
+
+      if (selectedDot === null) {
+        selectedDot = dot;
+        drawBoard();
+        return;
+      }
+      if (selectedDot === dot) {
+        selectedDot = null;
+        drawBoard();
+        return;
+      }
+      if (isAdjacent(selectedDot, dot) && !hasEdge(selectedDot, dot)) {
+        const a = selectedDot, b = dot, player = state.turnIndex;
+        state.edges.push({ a, b, player });
+        checkNewTriangles(a, b, player);
+        state.movesLeft--;
+        selectedDot = null;
+        if (state.movesLeft === 0) {
+          state.turnIndex = (state.turnIndex + 1) % PLAYERS.length;
+          state.lastDice = null;
+        }
+        saveState();
+        renderUI();
+      } else {
+        selectedDot = dot;
+        drawBoard();
+      }
+    });
+
+    document.getElementById("rollBtn").addEventListener("click", () => {
+      const val = Math.floor(Math.random() * 6) + 1;
+      state.lastDice = val;
+      state.movesLeft = val;
+      selectedDot = null;
+      saveState();
+      renderUI();
+    });
+
+    document.getElementById("undoBtn").addEventListener("click", () => {
+      const last = state.edges.pop();
+      if (!last) return;
+      state.turnIndex = last.player;
+      state.movesLeft = (state.movesLeft || 0) + 1;
+      selectedDot = null;
+      saveState();
+      renderUI();
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      state.turnIndex = (state.turnIndex + 1) % PLAYERS.length;
+      state.movesLeft = 0;
+      state.lastDice = null;
+      selectedDot = null;
+      saveState();
+      renderUI();
+    });
+
+    document.getElementById("resultBtn").addEventListener("click", () => {
+      const box = document.getElementById("resultBox");
+      const ranked = PLAYERS
+        .map((p, i) => ({ name: p.name, score: state.scores[i] || 0 }))
+        .sort((a, b) => b.score - a.score);
+      box.style.display = "block";
+      box.textContent = "الترتيب: " + ranked.map((r, idx) => `${idx + 1}. ${r.name} (${r.score})`).join(" — ");
+    });
+
+    document.getElementById("gridSelect").addEventListener("change", (e) => {
+      state.gridSize = parseInt(e.target.value, 10) || 8;
+      state.edges = [];
+      state.triangles = [];
+      state.scores = [0, 0, 0, 0, 0];
+      state.movesLeft = 0;
+      state.lastDice = null;
+      selectedDot = null;
+      saveState();
+      renderUI();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state.edges = [];
+      state.triangles = [];
+      state.scores = [0, 0, 0, 0, 0];
+      state.turnIndex = 0;
+      state.movesLeft = 0;
+      state.lastDice = null;
+      selectedDot = null;
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById("resultBox").style.display = "none";
+      renderUI();
+    });
+
+    loadState();
+    renderUI();
+  </script>
+</body>
+</html>
