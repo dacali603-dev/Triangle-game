@@ -6,12 +6,11 @@
   <title>المثلثات والنرد</title>
   <style>
     :root {
-      --bg: #eef1f5;
-      --card: #ffffff;
-      --ink: #1f2937;
-      --muted: #6b7280;
-      --border: #d1d5db;
-      --dot: #1f2937;
+      --bg: #12151a;
+      --card: #1b2028;
+      --ink: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #2f3744;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -21,13 +20,13 @@
       color: var(--ink);
       padding: 10px;
     }
-    .wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+    .wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.22);
     }
     .top-meta {
       display: flex;
@@ -47,15 +46,15 @@
     .player {
       border: 1.5px solid var(--border);
       border-radius: 10px;
-      padding: 6px 4px;
+      padding: 7px 4px;
       text-align: center;
-      background: #fafafa;
+      background: #14181f;
       font-size: 12px;
     }
     .player.active {
-      border-color: #d97706;
-      background: #fffbeb;
-      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.15);
+      border-color: #f59e0b;
+      background: #272116;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
     }
     .player-name { font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 4px; }
     .dot-c { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
@@ -71,7 +70,7 @@
       height: 64px;
       border-radius: 14px;
       border: 1.5px solid var(--border);
-      background: #f9fafb;
+      background: #12161d;
       display: grid;
       place-items: center;
       font-size: 30px;
@@ -79,7 +78,7 @@
       flex-shrink: 0;
     }
     .turn-title { font-size: 13px; color: var(--muted); }
-    .turn-player { font-size: 22px; font-weight: 800; color: #b45309; line-height: 1.2; }
+    .turn-player { font-size: 22px; font-weight: 800; line-height: 1.2; }
     .turn-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .controls {
       display: flex;
@@ -94,13 +93,15 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      background: #fff;
+      background: #232a35;
       color: var(--ink);
     }
-    .btn-roll { background: #f3e2b3; border-color: #e2c578; }
-    .btn-next { background: #fde68a; border-color: #f59e0b; }
-    .btn-result { background: #d1fae5; border-color: #6ee7b7; }
-    .btn-reset { background: #fee2e2; border-color: #fca5a5; margin-inline-start: auto; }
+    .btn-roll { background: #3b2f13; border-color: #b45309; color: #fde68a; }
+    .btn-next { background: #2d2616; border-color: #d97706; color: #fcd34d; }
+    .btn-result { background: #133126; border-color: #059669; color: #a7f3d0; }
+    .btn-save { background: #172b3d; border-color: #0284c7; color: #bae6fd; }
+    .btn-rand { background: #281d3b; border-color: #7c3aed; color: #ddd6fe; }
+    .btn-reset { background: #35171c; border-color: #dc2626; color: #fecaca; margin-inline-start: auto; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .board-wrap {
       display: flex;
@@ -110,12 +111,12 @@
     }
     canvas {
       width: 100%;
-      max-width: 620px;
+      max-width: 640px;
       aspect-ratio: 1 / 1;
       touch-action: none;
       border-radius: 12px;
       background: #f8fafc;
-      border: 1px solid #e5e7eb;
+      border: 1px solid #cbd5e1;
     }
     .result-box {
       margin-top: 8px;
@@ -123,13 +124,33 @@
       color: var(--ink);
       display: none;
     }
+    .saves-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .save-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #14181f;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+    .save-actions { display: flex; gap: 6px; }
+    .save-actions button { padding: 5px 9px; font-size: 12px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="card">
       <div class="top-meta">
-        <div>المشاركون: 5/5</div>
+        <div id="gameBadge">لعبة #1 • توزيع عشوائي</div>
         <div id="totalMeta">المثلثات: 0 • لديهم مثلثات: 0</div>
       </div>
       <div class="players" id="playersBar"></div>
@@ -149,14 +170,17 @@
         <button id="undoBtn" disabled>إلغاء</button>
         <button class="btn-next" id="nextBtn">التالي ⏭</button>
         <button class="btn-result" id="resultBtn">🏁 النتيجة</button>
+        <button class="btn-save" id="saveBtn">💾 حفظ اللعبة</button>
+        <button class="btn-rand" id="randBtn">🔀 توزيع عشوائي</button>
         <select id="gridSelect" title="حجم الشبكة">
           <option value="8" selected>8×8 (64 نقطة)</option>
           <option value="6">6×6 (36 نقطة)</option>
           <option value="10">10×10 (100 نقطة)</option>
         </select>
-        <button class="btn-reset" id="resetBtn" title="إعادة ضبط">↻</button>
+        <button class="btn-reset" id="resetBtn" title="لعبة جديدة">↻</button>
       </div>
       <div class="result-box" id="resultBox"></div>
+      <div class="saves-list" id="savesList"></div>
     </div>
 
     <div class="card board-wrap">
@@ -165,45 +189,77 @@
   </div>
 
   <script>
-    const PLAYERS = [
-      { name: "سلطان", color: "#f59e0b" },
-      { name: "رتيل", color: "#ef4444" },
-      { name: "شمس", color: "#10b981" },
-      { name: "أم شمس", color: "#f97316" },
-      { name: "عماد", color: "#6366f1" }
+    const BASE_PLAYERS = [
+      { name: "سلطان", color: "#d97706" },
+      { name: "رتيل", color: "#dc2626" },
+      { name: "شمس", color: "#059669" },
+      { name: "أم شمس", color: "#ea580c" },
+      { name: "عماد", color: "#4f46e5" }
     ];
 
-    const STORAGE_KEY = "triangles_dice_state_v1";
+    const AUTO_SAVE_KEY = "triangles_dice_autosave_v2";
+    const SAVED_GAMES_KEY = "triangles_dice_saved_games_v2";
 
-    let state = {
-      gridSize: 8,
-      turnIndex: 0,
-      movesLeft: 0,
-      lastDice: null,
-      edges: [],      // { a, b, player }
-      triangles: [],  // { pts: [a,b,c], player }
-      scores: [0, 0, 0, 0, 0]
-    };
+    function shufflePlayers() {
+      const arr = BASE_PLAYERS.map(p => ({ ...p }));
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
 
+    function createFreshGame(gridSize = 8, gameNumber = 1) {
+      return {
+        id: "game_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        gameNumber,
+        gridSize,
+        players: shufflePlayers(),
+        turnIndex: 0,
+        movesLeft: 0,
+        lastDice: null,
+        edges: [],
+        triangles: [],
+        scores: [0, 0, 0, 0, 0],
+        updatedAt: new Date().toLocaleString("ar")
+      };
+    }
+
+    let state = createFreshGame(8, 1);
     let selectedDot = null;
 
     const canvas = document.getElementById("board");
     const ctx = canvas.getContext("2d");
 
-    function loadState() {
+    function loadAutoSave() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(AUTO_SAVE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.scores) && parsed.scores.length === 5) {
-            state = Object.assign(state, parsed);
+          if (parsed && Array.isArray(parsed.players) && parsed.players.length === 5) {
+            state = parsed;
           }
         }
       } catch (_) {}
     }
 
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    function saveAutoSave() {
+      state.updatedAt = new Date().toLocaleString("ar");
+      try { localStorage.setItem(AUTO_SAVE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function getSavedGames() {
+      try {
+        const raw = localStorage.getItem(SAVED_GAMES_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function setSavedGames(list) {
+      try { localStorage.setItem(SAVED_GAMES_KEY, JSON.stringify(list)); } catch (_) {}
     }
 
     function dotCoord(idx) {
@@ -231,10 +287,56 @@
       return (dr <= 1 && dc <= 1) && (dr + dc > 0);
     }
 
+    function segmentsIntersect(a1, a2, b1, b2) {
+      // السماح بالالتقاء في نقطة نهاية واحدة لتكوين المثلثات
+      if (a1 === b1 || a1 === b2 || a2 === b1 || a2 === b2) {
+        return false;
+      }
+
+      const p1 = dotCoord(a1);
+      const p2 = dotCoord(a2);
+      const p3 = dotCoord(b1);
+      const p4 = dotCoord(b2);
+
+      function orient(p, q, r) {
+        return (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+      }
+
+      function onSegment(p, q, r) {
+        return (
+          Math.min(p.x, r.x) <= q.x && q.x <= Math.max(p.x, r.x) &&
+          Math.min(p.y, r.y) <= q.y && q.y <= Math.max(p.y, r.y)
+        );
+      }
+
+      const o1 = orient(p1, p2, p3);
+      const o2 = orient(p1, p2, p4);
+      const o3 = orient(p3, p4, p1);
+      const o4 = orient(p3, p4, p2);
+
+      if (
+        ((o1 > 0 && o2 < 0) || (o1 < 0 && o2 > 0)) &&
+        ((o3 > 0 && o4 < 0) || (o3 < 0 && o4 > 0))
+      ) {
+        return true;
+      }
+
+      // منع التداخل أو التطابق على نفس الاستقامة
+      if (o1 === 0 && onSegment(p1, p3, p2)) return true;
+      if (o2 === 0 && onSegment(p1, p4, p2)) return true;
+      if (o3 === 0 && onSegment(p3, p1, p4)) return true;
+      if (o4 === 0 && onSegment(p3, p2, p4)) return true;
+
+      return false;
+    }
+
+    function wouldCrossAnyEdge(a, b) {
+      return state.edges.some(e => segmentsIntersect(a, b, e.a, e.b));
+    }
+
     function checkNewTriangles(a, b, player) {
       const n = state.gridSize;
       const totalDots = n * n;
-      let gained = 0;
       for (let c = 0; c < totalDots; c++) {
         if (c === a || c === b) continue;
         if (isAdjacent(a, c) && isAdjacent(b, c) && hasEdge(a, c) && hasEdge(b, c)) {
@@ -243,18 +345,67 @@
           if (!exists) {
             state.triangles.push({ pts: [a, b, c], player });
             state.scores[player] = (state.scores[player] || 0) + 1;
-            gained++;
           }
         }
       }
-      return gained;
     }
 
-    function renderUI() {
+    function renderSavesList() {
+      const container = document.getElementById("savesList");
+      const list = getSavedGames();
+      container.innerHTML = "";
+      if (!list.length) return;
+
+      list.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "save-item";
+        const leader = item.players
+          .map((p, i) => ({ name: p.name, score: item.scores[i] || 0 }))
+          .sort((a, b) => b.score - a.score)[0];
+
+        row.innerHTML = `
+          <div>
+            <strong>لعبة #${item.gameNumber || idx + 1}</strong> (${item.gridSize}×${item.gridSize}) —
+            الأول: ${leader.name} (${leader.score}) • <span style="color:#9ca3af">${item.updatedAt || ""}</span>
+          </div>
+          <div class="save-actions">
+            <button data-load="${idx}">فتح</button>
+            <button data-del="${idx}">حذف</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      container.querySelectorAll("button[data-load]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = parseInt(btn.getAttribute("data-load"), 10);
+          const listNow = getSavedGames();
+          if (listNow[i]) {
+            state = JSON.parse(JSON.stringify(listNow[i]));
+            selectedDot = null;
+            saveAutoSave();
+            renderUI();
+          }
+        });
+      });
+
+      container.querySelectorAll("button[data-del]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = parseInt(btn.getAttribute("data-del"), 10);
+          const listNow = getSavedGames();
+          listNow.splice(i, 1);
+          setSavedGames(listNow);
+          renderSavesList();
+        });
+      });
+    }
+
+    function renderUI(customSubText = null) {
       const bar = document.getElementById("playersBar");
       bar.innerHTML = "";
       let activePlayersWithTri = 0;
-      PLAYERS.forEach((p, i) => {
+
+      state.players.forEach((p, i) => {
         const sc = state.scores[i] || 0;
         if (sc > 0) activePlayersWithTri++;
         const div = document.createElement("div");
@@ -266,54 +417,74 @@
         bar.appendChild(div);
       });
 
+      const orderPreview = state.players.map(p => p.name).join(" ← ");
+      document.getElementById("gameBadge").textContent = `لعبة #${state.gameNumber || 1} • التوزيع: ${orderPreview}`;
       document.getElementById("totalMeta").textContent =
         `المثلثات: ${state.triangles.length} • لديهم مثلثات: ${activePlayersWithTri}`;
 
-      const cur = PLAYERS[state.turnIndex];
+      const cur = state.players[state.turnIndex];
       document.getElementById("turnName").textContent = cur.name;
       document.getElementById("turnName").style.color = cur.color;
       document.getElementById("diceFace").textContent = state.lastDice ? state.lastDice : "🎲";
 
       const sub = document.getElementById("turnSub");
-      if (state.movesLeft > 0) {
-        sub.textContent = `متبقي لك ${state.movesLeft} خط — اختر نقطتين متجاورتين`;
+      if (customSubText) {
+        sub.textContent = customSubText;
       } else {
-        sub.textContent = "ارمِ النرد لتحديد الخطوط";
+        sub.textContent = state.movesLeft > 0
+          ? `متبقي لك ${state.movesLeft} خط — اختر نقطتين متجاورتين`
+          : "ارمِ النرد لتحديد الخطوط";
       }
 
       document.getElementById("rollBtn").disabled = state.movesLeft > 0;
       document.getElementById("undoBtn").disabled = state.edges.length === 0;
       document.getElementById("gridSelect").value = String(state.gridSize);
 
+      renderSavesList();
       drawBoard();
     }
 
     function drawBoard() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // المثلثات
+      // المثلثات + اسم اللاعب الفائز داخل مركز كل مثلث
       state.triangles.forEach(t => {
         const p1 = dotCoord(t.pts[0]);
         const p2 = dotCoord(t.pts[1]);
         const p3 = dotCoord(t.pts[2]);
-        const col = PLAYERS[t.player]?.color || "#94a3b8";
+        const owner = state.players[t.player] || { name: "", color: "#94a3b8" };
+
         ctx.beginPath();
         ctx.moveTo(p1.x, p1.y);
         ctx.lineTo(p2.x, p2.y);
         ctx.lineTo(p3.x, p3.y);
         ctx.closePath();
-        ctx.fillStyle = col + "33";
+        ctx.fillStyle = owner.color + "40";
         ctx.fill();
+
+        const cx = (p1.x + p2.x + p3.x) / 3;
+        const cy = (p1.y + p2.y + p3.y) / 3;
+        ctx.save();
+        ctx.font = "bold 12px Tahoma, Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#ffffff";
+        ctx.strokeText(owner.name, cx, cy);
+        ctx.fillStyle = "#111827";
+        ctx.fillText(owner.name, cx, cy);
+        ctx.restore();
       });
 
       // الخطوط
       state.edges.forEach(e => {
         const p1 = dotCoord(e.a);
         const p2 = dotCoord(e.b);
+        const owner = state.players[e.player] || { color: "#111827" };
         ctx.beginPath();
         ctx.moveTo(p1.x, p1.y);
         ctx.lineTo(p2.x, p2.y);
-        ctx.strokeStyle = PLAYERS[e.player]?.color || "#111827";
+        ctx.strokeStyle = owner.color;
         ctx.lineWidth = 4;
         ctx.lineCap = "round";
         ctx.stroke();
@@ -359,21 +530,22 @@
         drawBoard();
         return;
       }
-      if (isAdjacent(selectedDot, dot) && !hasEdge(selectedDot, dot)) {
+      if (isAdjacent(selectedDot, dot) && !hasEdge(selectedDot, dot) && !wouldCrossAnyEdge(selectedDot, dot)) {
         const a = selectedDot, b = dot, player = state.turnIndex;
         state.edges.push({ a, b, player });
         checkNewTriangles(a, b, player);
         state.movesLeft--;
         selectedDot = null;
         if (state.movesLeft === 0) {
-          state.turnIndex = (state.turnIndex + 1) % PLAYERS.length;
+          state.turnIndex = (state.turnIndex + 1) % state.players.length;
           state.lastDice = null;
         }
-        saveState();
+        saveAutoSave();
         renderUI();
       } else {
+        const crossing = isAdjacent(selectedDot, dot) && !hasEdge(selectedDot, dot) && wouldCrossAnyEdge(selectedDot, dot);
         selectedDot = dot;
-        drawBoard();
+        renderUI(crossing ? "لا يُسمح بتقاطع الخطوط — اختر مساراً آخر" : null);
       }
     });
 
@@ -382,7 +554,7 @@
       state.lastDice = val;
       state.movesLeft = val;
       selectedDot = null;
-      saveState();
+      saveAutoSave();
       renderUI();
     });
 
@@ -392,54 +564,68 @@
       state.turnIndex = last.player;
       state.movesLeft = (state.movesLeft || 0) + 1;
       selectedDot = null;
-      saveState();
+      saveAutoSave();
       renderUI();
     });
 
     document.getElementById("nextBtn").addEventListener("click", () => {
-      state.turnIndex = (state.turnIndex + 1) % PLAYERS.length;
+      state.turnIndex = (state.turnIndex + 1) % state.players.length;
       state.movesLeft = 0;
       state.lastDice = null;
       selectedDot = null;
-      saveState();
+      saveAutoSave();
       renderUI();
     });
 
     document.getElementById("resultBtn").addEventListener("click", () => {
       const box = document.getElementById("resultBox");
-      const ranked = PLAYERS
+      const ranked = state.players
         .map((p, i) => ({ name: p.name, score: state.scores[i] || 0 }))
         .sort((a, b) => b.score - a.score);
       box.style.display = "block";
       box.textContent = "الترتيب: " + ranked.map((r, idx) => `${idx + 1}. ${r.name} (${r.score})`).join(" — ");
     });
 
-    document.getElementById("gridSelect").addEventListener("change", (e) => {
-      state.gridSize = parseInt(e.target.value, 10) || 8;
-      state.edges = [];
-      state.triangles = [];
-      state.scores = [0, 0, 0, 0, 0];
-      state.movesLeft = 0;
-      state.lastDice = null;
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      const list = getSavedGames();
+      const snapshot = JSON.parse(JSON.stringify(state));
+      snapshot.updatedAt = new Date().toLocaleString("ar");
+      const existingIdx = list.findIndex(x => x.id === snapshot.id);
+      if (existingIdx >= 0) {
+        list[existingIdx] = snapshot;
+      } else {
+        list.unshift(snapshot);
+      }
+      setSavedGames(list.slice(0, 15));
+      saveAutoSave();
+      renderSavesList();
+    });
+
+    document.getElementById("randBtn").addEventListener("click", () => {
+      state.players = shufflePlayers();
+      state.turnIndex = 0;
       selectedDot = null;
-      saveState();
+      saveAutoSave();
+      renderUI();
+    });
+
+    document.getElementById("gridSelect").addEventListener("change", (e) => {
+      const n = parseInt(e.target.value, 10) || 8;
+      state = createFreshGame(n, (state.gameNumber || 1) + 1);
+      selectedDot = null;
+      saveAutoSave();
       renderUI();
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {
-      state.edges = [];
-      state.triangles = [];
-      state.scores = [0, 0, 0, 0, 0];
-      state.turnIndex = 0;
-      state.movesLeft = 0;
-      state.lastDice = null;
+      state = createFreshGame(state.gridSize, (state.gameNumber || 1) + 1);
       selectedDot = null;
-      localStorage.removeItem(STORAGE_KEY);
       document.getElementById("resultBox").style.display = "none";
+      saveAutoSave();
       renderUI();
     });
 
-    loadState();
+    loadAutoSave();
     renderUI();
   </script>
 </body>
