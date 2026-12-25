@@ -37,85 +37,101 @@
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      padding: 6px;
+      padding: 4px;
       transition: background 0.2s ease, color 0.2s ease;
     }
     .wrap {
       width: 100%;
-      max-width: 980px;
+      max-width: 1080px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
+    .sticky-turn {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.22);
+      font-size: 13px;
+    }
+    .sticky-turn strong { font-size: 15px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px;
+      border-radius: 12px;
+      padding: 8px;
     }
     .top-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 4px;
     }
     .players {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 5px;
+      gap: 4px;
     }
     .player {
       border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 3px;
+      border-radius: 9px;
+      padding: 5px 2px;
       text-align: center;
       background: var(--panel);
-      font-size: 11.5px;
+      font-size: 11px;
     }
     .player.active {
       border-color: #d97706;
-      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.22);
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.25);
     }
-    .player-name { font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 4px; }
-    .dot-c { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-    .player-score { margin-top: 3px; font-size: 10.5px; color: var(--muted); }
+    .player-name { font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dot-c { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .player-score { margin-top: 2px; font-size: 10px; color: var(--muted); }
     .dice-box {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .dice-face {
-      width: 58px;
-      height: 58px;
-      border-radius: 13px;
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
       border: 1.5px solid var(--border);
       background: var(--panel);
       display: grid;
       place-items: center;
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 800;
       flex-shrink: 0;
     }
-    .turn-title { font-size: 12px; color: var(--muted); }
-    .turn-player { font-size: 21px; font-weight: 800; line-height: 1.2; }
-    .turn-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .turn-title { font-size: 11.5px; color: var(--muted); }
+    .turn-player { font-size: 20px; font-weight: 800; line-height: 1.15; }
+    .turn-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
     .controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
       align-items: center;
     }
     button, select {
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 12.5px;
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       background: var(--panel);
@@ -128,53 +144,56 @@
     .btn-result { border-color: #059669; }
     .btn-reset { border-color: #dc2626; margin-inline-start: auto; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .board-card {
-      padding: 4px;
-    }
+    .board-card { padding: 2px; }
     canvas {
       display: block;
       width: 100%;
-      height: 64vh;
-      min-height: 420px;
-      max-height: 760px;
+      height: 74vh;
+      min-height: 460px;
+      max-height: 920px;
       touch-action: none;
-      border-radius: 12px;
+      border-radius: 10px;
       background: var(--canvas-bg);
       border: 1px solid var(--canvas-border);
     }
     .result-box {
-      margin-top: 8px;
-      font-size: 12.5px;
+      margin-top: 6px;
+      font-size: 12px;
       display: none;
     }
     .saves-list {
-      margin-top: 8px;
+      margin-top: 6px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
     .save-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      padding: 7px 9px;
-      border-radius: 10px;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 9px;
       background: var(--panel);
       border: 1px solid var(--border);
-      font-size: 12px;
+      font-size: 11.5px;
       flex-wrap: wrap;
     }
-    .save-actions { display: flex; gap: 6px; }
-    .save-actions button { padding: 5px 8px; font-size: 11.5px; }
+    .save-actions { display: flex; gap: 5px; }
+    .save-actions button { padding: 4px 8px; font-size: 11px; }
   </style>
 </head>
 <body>
   <div class="wrap">
+    <div class="sticky-turn" id="stickyTurn">
+      <div>الرامي الآن: <strong id="stickyPlayerName">سلطان</strong></div>
+      <div id="stickyMeta">النرد: 🎲 • متبقي: 0</div>
+    </div>
+
     <div class="card">
       <div class="top-meta">
-        <div id="gameBadge">لعبة #1 • توزيع عشوائي</div>
-        <div id="totalMeta">المثلثات: 0 • لديهم مثلثات: 0</div>
+        <div id="gameBadge">لعبة #1 • توزيع نقاط عشوائي</div>
+        <div id="totalMeta">المثلثات: 0 • فائزون: 0</div>
       </div>
       <div class="players" id="playersBar"></div>
     </div>
@@ -194,7 +213,7 @@
         <button id="nextBtn">التالي ⏭</button>
         <button class="btn-result" id="resultBtn">🏁 النتيجة</button>
         <button class="btn-save" id="saveBtn">💾 حفظ</button>
-        <button class="btn-rand" id="randBtn">🔀 توزيع عشوائي</button>
+        <button class="btn-rand" id="randBtn">🔀 توزيع نقاط عشوائي</button>
         <button class="btn-theme" id="themeBtn">🌗 وضع هادئ</button>
         <select id="gridSelect" title="حجم الشبكة">
           <option value="8" selected>8×8</option>
@@ -208,12 +227,12 @@
     </div>
 
     <div class="card board-card">
-      <canvas id="board" width="900" height="900"></canvas>
+      <canvas id="board" width="1000" height="1000"></canvas>
     </div>
   </div>
 
   <script>
-    const BASE_PLAYERS = [
+    const PLAYERS = [
       { name: "سلطان", color: "#d97706" },
       { name: "رتيل", color: "#dc2626" },
       { name: "شمس", color: "#059669" },
@@ -221,8 +240,8 @@
       { name: "عماد", color: "#4f46e5" }
     ];
 
-    const AUTO_SAVE_KEY = "triangles_dice_autosave_v3";
-    const SAVED_GAMES_KEY = "triangles_dice_saved_games_v3";
+    const AUTO_SAVE_KEY = "triangles_dice_autosave_v4";
+    const SAVED_GAMES_KEY = "triangles_dice_saved_games_v4";
     const THEME_KEY = "triangles_dice_theme_v1";
 
     function applyTheme(mode) {
@@ -233,21 +252,29 @@
       drawBoard();
     }
 
-    function shufflePlayers() {
-      const arr = BASE_PLAYERS.map(p => ({ ...p }));
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
+    // توليد توزيع عشوائي نسبي للنقاط (0..1) لكل نقطة في الشبكة
+    function generateDotOffsets(gridSize) {
+      const total = gridSize * gridSize;
+      const offsets = [];
+      for (let i = 0; i < total; i++) {
+        const r = Math.floor(i / gridSize);
+        const c = i % gridSize;
+        const isEdge = r === 0 || c === 0 || r === gridSize - 1 || c === gridSize - 1;
+        const amp = isEdge ? 0.14 : 0.28;
+        const dx = (Math.random() * 2 - 1) * amp;
+        const dy = (Math.random() * 2 - 1) * amp;
+        offsets.push({ dx, dy });
       }
-      return arr;
+      return offsets;
     }
 
     function createFreshGame(gridSize = 8, gameNumber = 1) {
       return {
         id: "game_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
         gameNumber,
+        seedId: Math.floor(Math.random() * 9000) + 1000,
         gridSize,
-        players: shufflePlayers(),
+        dotOffsets: generateDotOffsets(gridSize),
         turnIndex: 0,
         movesLeft: 0,
         lastDice: null,
@@ -267,8 +294,8 @@
     function syncCanvasResolution() {
       const rect = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(300, Math.round(rect.width * dpr));
-      const h = Math.max(300, Math.round(rect.height * dpr));
+      const w = Math.max(320, Math.round(rect.width * dpr));
+      const h = Math.max(320, Math.round(rect.height * dpr));
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
@@ -280,7 +307,7 @@
         const raw = localStorage.getItem(AUTO_SAVE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.players) && parsed.players.length === 5) {
+          if (parsed && Array.isArray(parsed.dotOffsets) && parsed.dotOffsets.length === parsed.gridSize * parsed.gridSize) {
             state = parsed;
           }
         }
@@ -307,14 +334,18 @@
     }
 
     function dotCoord(idx) {
-      const pad = Math.min(canvas.width, canvas.height) * 0.055;
-      const spanX = canvas.width - pad * 2;
-      const spanY = canvas.height - pad * 2;
+      const padX = canvas.width * 0.032;
+      const padY = canvas.height * 0.032;
+      const spanX = canvas.width - padX * 2;
+      const spanY = canvas.height - padY * 2;
       const stepX = spanX / (state.gridSize - 1);
       const stepY = spanY / (state.gridSize - 1);
       const r = Math.floor(idx / state.gridSize);
       const c = idx % state.gridSize;
-      return { x: pad + c * stepX, y: pad + r * stepY, r, c };
+      const off = state.dotOffsets?.[idx] || { dx: 0, dy: 0 };
+      const x = Math.min(canvas.width - padX * 0.5, Math.max(padX * 0.5, padX + (c + off.dx) * stepX));
+      const y = Math.min(canvas.height - padY * 0.5, Math.max(padY * 0.5, padY + (r + off.dy) * stepY));
+      return { x, y, r, c };
     }
 
     function edgeKey(a, b) {
@@ -376,11 +407,11 @@
       list.forEach((item, idx) => {
         const row = document.createElement("div");
         row.className = "save-item";
-        const leader = item.players
+        const leader = PLAYERS
           .map((p, i) => ({ name: p.name, score: item.scores[i] || 0 }))
           .sort((a, b) => b.score - a.score)[0];
         row.innerHTML = `
-          <div><strong>لعبة #${item.gameNumber || idx + 1}</strong> (${item.gridSize}×${item.gridSize}) — الأول: ${leader.name} (${leader.score})</div>
+          <div><strong>لعبة #${item.gameNumber || idx + 1}</strong> (توزيع #${item.seedId || ""}) — الأول: ${leader.name} (${leader.score})</div>
           <div class="save-actions">
             <button data-load="${idx}">فتح</button>
             <button data-del="${idx}">حذف</button>
@@ -415,7 +446,7 @@
       const bar = document.getElementById("playersBar");
       bar.innerHTML = "";
       let activePlayersWithTri = 0;
-      state.players.forEach((p, i) => {
+      PLAYERS.forEach((p, i) => {
         const sc = state.scores[i] || 0;
         if (sc > 0) activePlayersWithTri++;
         const div = document.createElement("div");
@@ -427,12 +458,17 @@
         bar.appendChild(div);
       });
 
+      const cur = PLAYERS[state.turnIndex];
+      document.getElementById("stickyPlayerName").textContent = cur.name;
+      document.getElementById("stickyPlayerName").style.color = cur.color;
+      document.getElementById("stickyMeta").textContent =
+        `النرد: ${state.lastDice ? state.lastDice : "🎲"} • متبقي: ${state.movesLeft}`;
+
       document.getElementById("gameBadge").textContent =
-        `لعبة #${state.gameNumber || 1} • ${state.players.map(p => p.name).join(" ← ")}`;
+        `لعبة #${state.gameNumber || 1} • توزيع نقاط #${state.seedId || ""}`;
       document.getElementById("totalMeta").textContent =
         `المثلثات: ${state.triangles.length} • فائزون: ${activePlayersWithTri}`;
 
-      const cur = state.players[state.turnIndex];
       document.getElementById("turnName").textContent = cur.name;
       document.getElementById("turnName").style.color = cur.color;
       document.getElementById("diceFace").textContent = state.lastDice ? state.lastDice : "🎲";
@@ -459,7 +495,7 @@
 
       state.triangles.forEach(t => {
         const p1 = dotCoord(t.pts[0]), p2 = dotCoord(t.pts[1]), p3 = dotCoord(t.pts[2]);
-        const owner = state.players[t.player] || { name: "", color: "#94a3b8" };
+        const owner = PLAYERS[t.player] || { name: "", color: "#94a3b8" };
         ctx.beginPath();
         ctx.moveTo(p1.x, p1.y);
         ctx.lineTo(p2.x, p2.y);
@@ -484,7 +520,7 @@
 
       state.edges.forEach(e => {
         const p1 = dotCoord(e.a), p2 = dotCoord(e.b);
-        const owner = state.players[e.player] || { color: "#111827" };
+        const owner = PLAYERS[e.player] || { color: "#111827" };
         ctx.beginPath();
         ctx.moveTo(p1.x, p1.y);
         ctx.lineTo(p2.x, p2.y);
@@ -534,7 +570,7 @@
         state.movesLeft--;
         selectedDot = null;
         if (state.movesLeft === 0) {
-          state.turnIndex = (state.turnIndex + 1) % state.players.length;
+          state.turnIndex = (state.turnIndex + 1) % PLAYERS.length;
           state.lastDice = null;
         }
         saveAutoSave();
@@ -568,7 +604,7 @@
     });
 
     document.getElementById("nextBtn").addEventListener("click", () => {
-      state.turnIndex = (state.turnIndex + 1) % state.players.length;
+      state.turnIndex = (state.turnIndex + 1) % PLAYERS.length;
       state.movesLeft = 0;
       state.lastDice = null;
       selectedDot = null;
@@ -578,7 +614,7 @@
 
     document.getElementById("resultBtn").addEventListener("click", () => {
       const box = document.getElementById("resultBox");
-      const ranked = state.players
+      const ranked = PLAYERS
         .map((p, i) => ({ name: p.name, score: state.scores[i] || 0 }))
         .sort((a, b) => b.score - a.score);
       box.style.display = "block";
@@ -597,11 +633,11 @@
     });
 
     document.getElementById("randBtn").addEventListener("click", () => {
-      state.players = shufflePlayers();
-      state.turnIndex = 0;
+      state = createFreshGame(state.gridSize, (state.gameNumber || 1) + 1);
       selectedDot = null;
+      document.getElementById("resultBox").style.display = "none";
       saveAutoSave();
-      renderUI();
+      renderUI("تم توليد توزيع نقاط عشوائي جديد");
     });
 
     document.getElementById("themeBtn").addEventListener("click", () => {
