@@ -97,6 +97,10 @@
       border-color: #d97706;
       box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.25);
     }
+    .player.next-turn {
+      border-style: dashed;
+      border-color: #64748b;
+    }
     .player-name { font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .dot-c { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
     .player-score { margin-top: 2px; font-size: 10px; color: var(--muted); }
@@ -137,9 +141,24 @@
       background: var(--panel);
       color: var(--ink);
     }
+    .turn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1.5px solid #d97706;
+      background: var(--panel);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .turn-pill .next-tag {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 11px;
+    }
     .btn-roll { border-color: #d97706; }
     .btn-save { border-color: #0284c7; }
-    .btn-rand { border-color: #7c3aed; }
     .btn-theme { border-color: #0d9488; }
     .btn-result { border-color: #059669; }
     .btn-reset { border-color: #dc2626; margin-inline-start: auto; }
@@ -187,6 +206,7 @@
   <div class="wrap">
     <div class="sticky-turn" id="stickyTurn">
       <div>الرامي الآن: <strong id="stickyPlayerName">سلطان</strong></div>
+      <div id="stickyNext">التالي: رتيل</div>
       <div id="stickyMeta">النرد: 🎲 • متبقي: 0</div>
     </div>
 
@@ -213,7 +233,11 @@
         <button id="nextBtn">التالي ⏭</button>
         <button class="btn-result" id="resultBtn">🏁 النتيجة</button>
         <button class="btn-save" id="saveBtn">💾 حفظ</button>
-        <button class="btn-rand" id="randBtn">🔀 توزيع نقاط عشوائي</button>
+        <div class="turn-pill" id="turnPill">
+          <span class="dot-c" id="pillDot"></span>
+          <span id="pillCurrent">سلطان</span>
+          <span class="next-tag" id="pillNext">• التالي: رتيل</span>
+        </div>
         <button class="btn-theme" id="themeBtn">🌗 وضع هادئ</button>
         <select id="gridSelect" title="حجم الشبكة">
           <option value="8" selected>8×8</option>
@@ -240,8 +264,8 @@
       { name: "عماد", color: "#4f46e5" }
     ];
 
-    const AUTO_SAVE_KEY = "triangles_dice_autosave_v4";
-    const SAVED_GAMES_KEY = "triangles_dice_saved_games_v4";
+    const AUTO_SAVE_KEY = "triangles_dice_autosave_v5";
+    const SAVED_GAMES_KEY = "triangles_dice_saved_games_v5";
     const THEME_KEY = "triangles_dice_theme_v1";
 
     function applyTheme(mode) {
@@ -252,7 +276,6 @@
       drawBoard();
     }
 
-    // توليد توزيع عشوائي نسبي للنقاط (0..1) لكل نقطة في الشبكة
     function generateDotOffsets(gridSize) {
       const total = gridSize * gridSize;
       const offsets = [];
@@ -443,6 +466,10 @@
     }
 
     function renderUI(customSubText = null) {
+      const nextIndex = (state.turnIndex + 1) % PLAYERS.length;
+      const cur = PLAYERS[state.turnIndex];
+      const next = PLAYERS[nextIndex];
+
       const bar = document.getElementById("playersBar");
       bar.innerHTML = "";
       let activePlayersWithTri = 0;
@@ -450,7 +477,10 @@
         const sc = state.scores[i] || 0;
         if (sc > 0) activePlayersWithTri++;
         const div = document.createElement("div");
-        div.className = "player" + (i === state.turnIndex ? " active" : "");
+        const cls = ["player"];
+        if (i === state.turnIndex) cls.push("active");
+        else if (i === nextIndex) cls.push("next-turn");
+        div.className = cls.join(" ");
         div.innerHTML = `
           <div class="player-name"><span class="dot-c" style="background:${p.color}"></span>${p.name}</div>
           <div class="player-score">▲ ${sc}</div>
@@ -458,11 +488,17 @@
         bar.appendChild(div);
       });
 
-      const cur = PLAYERS[state.turnIndex];
       document.getElementById("stickyPlayerName").textContent = cur.name;
       document.getElementById("stickyPlayerName").style.color = cur.color;
+      document.getElementById("stickyNext").textContent = `التالي: ${next.name}`;
       document.getElementById("stickyMeta").textContent =
         `النرد: ${state.lastDice ? state.lastDice : "🎲"} • متبقي: ${state.movesLeft}`;
+
+      document.getElementById("pillDot").style.background = cur.color;
+      document.getElementById("pillCurrent").textContent = cur.name;
+      document.getElementById("pillCurrent").style.color = cur.color;
+      document.getElementById("pillNext").textContent = `• التالي: ${next.name}`;
+      document.getElementById("turnPill").style.borderColor = cur.color;
 
       document.getElementById("gameBadge").textContent =
         `لعبة #${state.gameNumber || 1} • توزيع نقاط #${state.seedId || ""}`;
@@ -632,14 +668,6 @@
       renderSavesList();
     });
 
-    document.getElementById("randBtn").addEventListener("click", () => {
-      state = createFreshGame(state.gridSize, (state.gameNumber || 1) + 1);
-      selectedDot = null;
-      document.getElementById("resultBox").style.display = "none";
-      saveAutoSave();
-      renderUI("تم توليد توزيع نقاط عشوائي جديد");
-    });
-
     document.getElementById("themeBtn").addEventListener("click", () => {
       const next = document.body.classList.contains("calm") ? "dark" : "calm";
       applyTheme(next);
@@ -658,7 +686,7 @@
       selectedDot = null;
       document.getElementById("resultBox").style.display = "none";
       saveAutoSave();
-      renderUI();
+      renderUI("لعبة جديدة بتوزيع نقاط عشوائي");
     });
 
     loadAutoSave();
